@@ -22,23 +22,17 @@ on:
           - s390x
           - armhf
 
-      build-onos:
-        description: choose which os would be built on
+      ubuntu-version:
+        description: choose which ubuntu version would be built on
         type: choice
         options:
-          - ubuntu:26.04
-          - ubuntu:25.04
-          - ubuntu:24.04
-          - ubuntu:23.10
-          - ubuntu:23.04
-          - ubuntu:22.10
-          - ubuntu:22.04
-          - ubuntu:20.10
-          - ubuntu:20.04
-          - ubuntu:18.10
-          - ubuntu:18.04
-          - ubuntu:16.04
-          - ubuntu:14.04
+          - 26.04
+          - 24.04
+          - 22.04
+          - 20.04
+          - 18.04
+          - 16.04
+          - 14.04
 
       profile:
         description: choose a build profile
@@ -168,24 +162,62 @@ jobs:
 
           chmod +x run.sh
 
-      - name: execute run.sh in the docker container
+      - id: arch
         run: |
           case ${{ github.event.inputs.target-arch }} in
-            x86_64)  p='amd64'    ; IMAGE='${{ github.event.inputs.build-onos }}'         ;;
-            aarch64) p='arm64/v8' ; IMAGE='arm64v8/${{ github.event.inputs.build-onos }}' ;;
-            ppc64le) p='ppc64le'  ; IMAGE='ppc64le/${{ github.event.inputs.build-onos }}' ;;
-            riscv64) p='riscv64'  ; IMAGE='riscv64/${{ github.event.inputs.build-onos }}' ;;
-            s390x)   p='s390x'    ; IMAGE='s390x/${{ github.event.inputs.build-onos }}'   ;;
+            x86_64)  X=amd64 ;;
+            aarch64) X=arm64 ;;
+            ppc64le) X=ppc64el ;;
+            *)       X=${{ github.event.inputs.target-arch }}
           esac
+          printf 'ARCH=%s\n' "$X" >> "$GITHUB_OUTPUT"
 
-          case ${{ github.event.inputs.target-arch }} in
-            x86_64|aarch64) ;;
-            *)
-              # https://github.com/multiarch/qemu-user-static
-              docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+      - id: ubuntu-version-patch
+        run: |
+          case ${{ github.event.inputs.ubuntu-version }} in
+            26.04)  X=1 ;;
+            16.04)  X=6 ;;
+            14.04)  X=6 ;;
+            *)      X=5 ;;
           esac
+          printf 'UBUNTU_VERSION_PATCH=%s\n' "$X" >> "$GITHUB_OUTPUT"
 
-          docker run --platform linux/$p -v $PWD:/root -w /root "$IMAGE" /bin/sh run.sh
+      - run: curl -LO https://cdimage.ubuntu.com/ubuntu-base/releases/${{ github.event.inputs.ubuntu-version }}/release/ubuntu-base-${{ github.event.inputs.ubuntu-version }}.${{ steps.ubuntu-version-patch.outputs.UBUNTU_VERSION_PATCH }}-base-${{ steps.arch.outputs.ARCH }}.tar.gz
+
+      - run: install -d rootfs
+      - run: tar xf ubuntu-base-*.tar.gz -C rootfs
+      - run: rm ubuntu-base-*.tar.gz
+
+      - run: mv run.sh ppkg rootfs/
+      - run: cp -p /etc/resolv.conf rootfs/etc/
+
+      - run: sudo mount -t proc  none rootfs/proc
+      - run: sudo mount -t sysfs none rootfs/sys
+      - run: sudo mount -t tmpfs none rootfs/tmp
+
+      - run: sudo mount --rbind    /dev rootfs/dev
+      - run: sudo mount --make-rprivate rootfs/dev
+
+      - run: sudo apt-get -y update
+      - run: sudo apt-get -y install qemu-user-binfmt
+
+      - run: readelf -h /usr/bin/qemu-${{ github.event.inputs.target-arch }}
+      - run: readelf -d /usr/bin/qemu-${{ github.event.inputs.target-arch }}
+
+      - run: sudo install -g `id -g` -o `id -u` /usr/bin/qemu-${{ github.event.inputs.target-arch }} rootfs/
+
+      - id: launcher
+        run: |
+          if [ ${{ github.event.inputs.target-arch }} = x86_64 ] || [ ${{ github.event.inputs.target-arch }} = aarch64 ] ; then
+            LAUNCHER=
+          else
+            LAUNCHER=/qemu-${{ github.event.inputs.target-arch }}
+          fi
+          printf 'LAUNCHER=%s\n' "$LAUNCHER" >> "$GITHUB_OUTPUT"
+
+      - run: sudo chroot rootfs ${{ steps.launcher.outputs.LAUNCHER }} /bin/sh run.sh
+
+      - run: mv rootfs/*${{ github.event.inputs.bundle-type }} .
 
       - run: ls
 
