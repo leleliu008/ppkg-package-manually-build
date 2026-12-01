@@ -20,6 +20,7 @@ on:
         options:
           - freebsd-15.1-amd64
           - freebsd-15.0-amd64
+          - freebsd-14.5-amd64
           - freebsd-14.4-amd64
           - freebsd-14.3-amd64
           - freebsd-14.2-amd64
@@ -32,6 +33,7 @@ on:
           - freebsd-13.2-amd64
           - freebsd-13.1-amd64
           - freebsd-13.0-amd64
+          - openbsd-8.0-amd64
           - openbsd-7.9-amd64
           - openbsd-7.8-amd64
           - openbsd-7.7-amd64
@@ -39,8 +41,12 @@ on:
           - openbsd-7.5-amd64
           - openbsd-7.4-amd64
           - openbsd-7.3-amd64
+          - netbsd-11.1-amd64
+          - netbsd-11.0-amd64
+          - netbsd-10.2-amd64
           - netbsd-10.1-amd64
           - netbsd-10.0-amd64
+          - netbsd-9.5-amd64
           - netbsd-9.4-amd64
           - netbsd-9.3-amd64
           - netbsd-9.2-amd64
@@ -191,6 +197,12 @@ jobs:
             }
 
             run export SSL_CERT_FILE="$PWD/cacert.pem"
+
+            if [ -z ${{ needs.base.outputs.syspm }} ] ; then
+              case ${{ needs.base.outputs.target-platform-name }} in
+                freebsd) run sudo pkg install -y gcc
+              esac
+            fi
 
             run ./ppkg setup ${{ needs.base.outputs.syspm }}
             run ./ppkg update
