@@ -81,11 +81,11 @@ jobs:
           copyback: true
           run: |
             run() {
-              printf "\033[0;35m==>\033[0m \033[0;32m%b\n\033[0m" "$*"
-              eval "$@"
+              printf '%b\n' "\033[0;35m==>\033[0m \033[0;32m%b$*\033[0m"
+              "$@"
             }
 
-            run ./ppkg setup --syspm
+            run ./ppkg setup
             run ./ppkg update
 
             if [ ${{ github.event.inputs.static }} = true ] ; then
@@ -97,42 +97,20 @@ jobs:
             run ./ppkg install ${{ github.event.inputs.package-name }} --profile=${{ github.event.inputs.profile }} ${{ github.event.inputs.log-level }} $FSLE
             run ./ppkg bundle  ${{ github.event.inputs.package-name }} ${{ github.event.inputs.bundle-type }}
 
-      - run: pwd
+      - run: rm ppkg
       - run: ls
 
       - id: filename
-        run: printf 'FILENAME=%s\n' "$(ls *${{ github.event.inputs.bundle-type }})" >> "$GITHUB_OUTPUT"
+        run: printf 'FILENAME=%s\n' "$(ls *)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ steps.filename.outputs.FILENAME }}
           path: ${{ steps.filename.outputs.FILENAME }}
 
-
-  publish:
-    needs: build
-    if: github.event.inputs.publish == 'true'
-
-    runs-on: ubuntu-latest
-
-    env:
-      GH_TOKEN: ${{ github.token }}
-
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: '*'
-          path: .
-          merge-multiple: true
-
-      - run: ls -a
-
       # to avaid: failed to run git: fatal: not a git repository (or any of the parent directories): .git
       - run: git -c init.defaultBranch=master init
       - run: git remote add origin ${{ github.repositoryUrl }}
-
-      - id: filename
-        run: printf 'FILENAME=%s\n' "$(ls *${{ github.event.inputs.bundle-type }})" >> "$GITHUB_OUTPUT"
 
       - id: tagname
         run: |
@@ -144,4 +122,7 @@ jobs:
 
           printf 'TAGNAME=%s\n' "$TAGNAME" >> "$GITHUB_OUTPUT"
 
-      - run: gh release create ${{ steps.tagname.outputs.TAGNAME }} ${{ steps.filename.outputs.FILENAME }} --title ${{ steps.tagname.outputs.TAGNAME }} --notes 'https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+      - if: github.event.inputs.publish == 'true'
+        run: gh release create ${{ steps.tagname.outputs.TAGNAME }} * --title ${{ steps.tagname.outputs.TAGNAME }} --notes 'https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+        env:
+          GH_TOKEN: ${{ github.token }}
