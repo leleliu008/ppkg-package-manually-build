@@ -129,17 +129,9 @@ jobs:
           cat > run.sh <<EOF
           set -e
 
-          COLOR_GREEN='\033[0;32m'        # Green
-          COLOR_PURPLE='\033[0;35m'       # Purple
-          COLOR_OFF='\033[0m'             # Reset
-
-          echo() {
-              printf '%b\n' "\$*"
-          }
-
           run() {
-              echo "\${COLOR_PURPLE}==>\${COLOR_OFF} \${COLOR_GREEN}\$@\${COLOR_OFF}"
-              eval "\$*"
+              printf '%b\n' "\033[0;35m==>\033[0m \033[0;32m\$*\033[0m"
+              "\$@"
           }
 
           run uname -a
