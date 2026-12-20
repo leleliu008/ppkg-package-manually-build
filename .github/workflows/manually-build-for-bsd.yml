@@ -51,6 +51,8 @@ on:
           - netbsd-9.3-amd64
           - netbsd-9.2-amd64
           - netbsd-9.1-amd64
+          - midnightbsd-4.0.4-amd64
+          - dragonflybsd-6.4.2-amd64
 
       profile:
         description: choose a build profile
@@ -191,18 +193,14 @@ jobs:
           version: ${{ needs.base.outputs.target-platform-vers }}
           shell: bash
           run: |
+            set -e
+
             run() {
               printf '%b\n' "\033[0;35m==>\033[0m \033[0;32m$*\033[0m"
               "$@"
             }
 
             run export SSL_CERT_FILE="$PWD/cacert.pem"
-
-            if [ -z ${{ needs.base.outputs.syspm }} ] ; then
-              case ${{ needs.base.outputs.target-platform-name }} in
-                freebsd) run sudo pkg install -y gcc
-              esac
-            fi
 
             run ./ppkg setup ${{ needs.base.outputs.syspm }}
             run ./ppkg update
