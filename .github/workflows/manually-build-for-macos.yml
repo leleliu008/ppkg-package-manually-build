@@ -55,7 +55,8 @@ on:
         options:
           - macos-26
           - macos-15
-          - macos-14
+          - macos-26-intel
+          - macos-15-intel
 
       publish:
         description: publish as GitHub release
