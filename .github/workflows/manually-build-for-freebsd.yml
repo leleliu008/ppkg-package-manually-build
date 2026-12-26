@@ -127,7 +127,7 @@ jobs:
 
             export PPKG_XTRACE=1
 
-            ~/.uppm/installed/gsed/bin/gsed -i '/awk -F-/i basename "$PACKAGE_SRC_URL" ; basename "$PACKAGE_SRC_URL" | tr "_@" - ; basename "$PACKAGE_SRC_URL" | tr "_@" - | sed -e "s|\.tar\.[glx]z||"' ppkg
+            ~/.uppm/installed/gsed/bin/gsed -i '/awk -F-/i basename "$PACKAGE_SRC_URL" ; basename "$PACKAGE_SRC_URL" | tr "_@" - ; basename "$PACKAGE_SRC_URL" | tr "_@" - | sed -e "s|\.tar\.[glx]z||" ; basename "$PACKAGE_SRC_URL" | tr "_@" - | sed -e "s|\.tar\.[glx]z||" | awk -F- "{print $NF}" ; ls' ppkg
 
             run ./ppkg info    ${{ github.event.inputs.package-name }}
             run ./ppkg install ${{ github.event.inputs.package-name }} --profile=${{ github.event.inputs.profile }} ${{ github.event.inputs.log-level }} $FSLE
