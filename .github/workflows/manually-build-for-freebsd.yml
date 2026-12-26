@@ -105,6 +105,8 @@ jobs:
           version: ${{ github.event.inputs.freebsd-version }}
           shell: bash
           run: |
+            set -ex
+
             run() {
               printf '%b\n' "\033[0;35m==>\033[0m \033[0;32m$*\033[0m"
               "$@"
@@ -127,7 +129,12 @@ jobs:
 
             export PPKG_XTRACE=1
 
-            ~/.uppm/installed/gsed/bin/gsed -i '/awk -F-/i basename "$PACKAGE_SRC_URL" ; basename "$PACKAGE_SRC_URL" | tr "_@" - ; basename "$PACKAGE_SRC_URL" | tr "_@" - | sed -e "s|\.tar\.[glx]z||" ; basename "$PACKAGE_SRC_URL" | tr "_@" - | sed -e "s|\.tar\.[glx]z||" | awk -F- "{print $NF}" ; ls' ppkg
+            ~/.uppm/installed/coreutils/bin/basename 'https://git.sr.ht/~sircmpwn/scdoc/archive/1.11.5.tar.gz'
+            ~/.uppm/installed/coreutils/bin/basename 'https://git.sr.ht/~sircmpwn/scdoc/archive/1.11.5.tar.gz' | ~/.uppm/installed/coreutils/bin/tr '_@' -
+            ~/.uppm/installed/coreutils/bin/basename 'https://git.sr.ht/~sircmpwn/scdoc/archive/1.11.5.tar.gz' | ~/.uppm/installed/coreutils/bin/tr '_@' - | ~/.uppm/installed/gsed/bin/gsed -e 's|\.tar\.[glx]z||'
+            ~/.uppm/installed/coreutils/bin/basename 'https://git.sr.ht/~sircmpwn/scdoc/archive/1.11.5.tar.gz' | ~/.uppm/installed/coreutils/bin/tr '_@' - | ~/.uppm/installed/gsed/bin/gsed -e 's|\.tar\.[glx]z||' | ~/.uppm/installed/gawk/bin/gawk -F- '{print $NF}'
+
+            ~/.uppm/installed/gsed/bin/gsed -i '/awk -F-/i basename "$PACKAGE_SRC_URL" ; basename "$PACKAGE_SRC_URL" | tr "_@" - ; basename "$PACKAGE_SRC_URL" | tr "_@" - | sed -e "s|\.tar\.[glx]z||" ; basename "$PACKAGE_SRC_URL" | tr "_@" - | sed -e "s|\.tar\.[glx]z||" | awk -F- "{print \$NF}" ; ls' ppkg
 
             run ./ppkg info    ${{ github.event.inputs.package-name }}
             run ./ppkg install ${{ github.event.inputs.package-name }} --profile=${{ github.event.inputs.profile }} ${{ github.event.inputs.log-level }} $FSLE
