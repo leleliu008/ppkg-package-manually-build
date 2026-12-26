@@ -52,6 +52,11 @@ on:
         type: boolean
         default: false
 
+      xtrace:
+        description: set -x for shell
+        type: boolean
+        default: false
+
       publish:
         description: publish as GitHub release
         type: boolean
@@ -217,7 +222,10 @@ jobs:
 
             run ./ppkg setup ${{ needs.base.outputs.syspm }}
             run ./ppkg update
+            run ./ppkg info ${{ github.event.inputs.package-name }}
             run ./ppkg install freebsd-${{ matrix.freebsd-version }}-amd64/${{ github.event.inputs.package-name }} --profile=${{ matrix.profile }} ${{ needs.base.outputs.static }}
+            run cat ~/.ppkg/installed/*/${{ github.event.inputs.package-name }}/.ppkg/RECEIPT.yml
+            export PPKG_XTRACE=1
             run ./ppkg bundle  freebsd-${{ matrix.freebsd-version }}-amd64/${{ github.event.inputs.package-name }} ${{ github.event.inputs.bundle-type }}
 
       - id: filename
