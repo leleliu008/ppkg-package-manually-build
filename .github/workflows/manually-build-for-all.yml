@@ -117,7 +117,7 @@ jobs:
         profile: [debug, release]
 
     steps:
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod +x ppkg
 
       - uses: vmactions/dragonflybsd-vm@v1
@@ -161,7 +161,7 @@ jobs:
         profile: [debug, release]
 
     steps:
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod +x ppkg
 
       - uses: cross-platform-actions/action@master
@@ -204,7 +204,7 @@ jobs:
         profile: [debug, release]
 
     steps:
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod +x ppkg
 
       - uses: cross-platform-actions/action@master
@@ -250,7 +250,7 @@ jobs:
         profile: [debug, release]
 
     steps:
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod +x ppkg
 
       - uses: cross-platform-actions/action@master
@@ -293,10 +293,10 @@ jobs:
         profile: [debug, release]
 
     steps:
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod +x ppkg
 
-      - run: curl -LO https://curl.se/ca/cacert.pem
+      - run: curl --fail -LO https://curl.se/ca/cacert.pem
 
       - uses: cross-platform-actions/action@master
         with:
@@ -341,7 +341,7 @@ jobs:
         profile: [debug, release]
 
     steps:
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod a+x ppkg
 
       - run: ./ppkg setup
@@ -372,7 +372,7 @@ jobs:
         profile: [debug, release]
 
     steps:
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod a+x ppkg
 
       - run: ./ppkg setup
@@ -422,7 +422,7 @@ jobs:
           run ./ppkg bundle  ${{ github.event.inputs.package-name }} ${{ github.event.inputs.bundle-type }}
           EOF
 
-      - run: curl -LO https://raw.githubusercontent.com/alpinelinux/alpine-chroot-install/master/alpine-chroot-install
+      - run: curl --fail -LO https://raw.githubusercontent.com/alpinelinux/alpine-chroot-install/master/alpine-chroot-install
       - run: chmod +x alpine-chroot-install
 
       - run: |
@@ -462,7 +462,7 @@ jobs:
       - run: apt -y update
       - run: apt -y install curl
 
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ndk-pkg/master/ndk-pkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ndk-pkg/master/ndk-pkg
       - run: chmod +x ndk-pkg
 
       - run: ./ndk-pkg about

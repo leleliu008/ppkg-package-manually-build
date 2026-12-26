@@ -155,7 +155,7 @@ jobs:
       - run: sudo apt -y update
       - run: sudo apt -y install clang lld
 
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod a+x ppkg
 
       - run: ./ppkg setup ${{ needs.base.outputs.syspm }}
@@ -182,9 +182,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - run: curl -LO https://curl.se/ca/cacert.pem
+      - run: curl --fail -LO https://curl.se/ca/cacert.pem
 
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod a+x ppkg
 
       - uses: cross-platform-actions/action@master

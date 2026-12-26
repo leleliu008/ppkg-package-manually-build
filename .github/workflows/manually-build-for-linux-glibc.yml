@@ -110,7 +110,7 @@ jobs:
     runs-on: ${{ needs.base.outputs.runner }}
 
     steps:
-      - run: curl -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
+      - run: curl --fail -LO https://raw.githubusercontent.com/leleliu008/ppkg/master/ppkg
       - run: chmod a+x ppkg
 
       - name: create run.sh
@@ -174,7 +174,7 @@ jobs:
           esac
           printf 'UBUNTU_VERSION_PATCH=%s\n' "$X" >> "$GITHUB_OUTPUT"
 
-      - run: curl -LO https://cdimage.ubuntu.com/ubuntu-base/releases/${{ github.event.inputs.ubuntu-version }}/release/ubuntu-base-${{ github.event.inputs.ubuntu-version }}.${{ steps.ubuntu-version-patch.outputs.UBUNTU_VERSION_PATCH }}-base-${{ steps.arch.outputs.ARCH }}.tar.gz
+      - run: curl --fail -LO https://cdimage.ubuntu.com/ubuntu-base/releases/${{ github.event.inputs.ubuntu-version }}/release/ubuntu-base-${{ github.event.inputs.ubuntu-version }}.${{ steps.ubuntu-version-patch.outputs.UBUNTU_VERSION_PATCH }}-base-${{ steps.arch.outputs.ARCH }}.tar.gz
 
       - run: install -d rootfs
       - run: tar xf ubuntu-base-*.tar.gz -C rootfs
