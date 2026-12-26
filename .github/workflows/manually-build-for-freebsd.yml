@@ -70,6 +70,11 @@ on:
           - .tar.bz2
           - .zip
 
+      syspm:
+        description: use system package manager instaed of uppm
+        type: boolean
+        default: false
+
       static:
         description: create fully statically linked executables
         type: boolean
@@ -105,14 +110,20 @@ jobs:
               "$@"
             }
 
-            run ./ppkg setup --syspm
-            run ./ppkg update
-
             if [ ${{ github.event.inputs.static }} = true ] ; then
               FSLE=--static
             else
               FSLE=
             fi
+
+            if [ ${{ github.event.inputs.syspm }} = true ] ; then
+              SYSPM=--syspm
+            else
+              SYSPM=
+            fi
+
+            run ./ppkg setup $SYSPM
+            run ./ppkg update
 
             export PPKG_XTRACE=1
 
