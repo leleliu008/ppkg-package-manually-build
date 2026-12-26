@@ -127,6 +127,8 @@ jobs:
 
             export PPKG_XTRACE=1
 
+            run sed -i '/awk -F-/i basename "$PACKAGE_SRC_URL" ; basename "$PACKAGE_SRC_URL" | tr "_@" - ; basename "$PACKAGE_SRC_URL" | tr "_@" - | sed -e "s|\.tar\.[glx]z$||"' ppkg
+
             run ./ppkg info    ${{ github.event.inputs.package-name }}
             run ./ppkg install ${{ github.event.inputs.package-name }} --profile=${{ github.event.inputs.profile }} ${{ github.event.inputs.log-level }} $FSLE
             run ./ppkg bundle  ${{ github.event.inputs.package-name }} ${{ github.event.inputs.bundle-type }}
